@@ -782,13 +782,58 @@ body.alltext-preview #abar {display:none!important}
     if (editing()) d.appendChild(itemTools(arr, i, PLAIN_CFG));
     return d;
   }
-  function groupEl(g) {
+  // הערות (תוספות/רטבים/ירקות): חסימה לכל התפריט (menu.noteOff) או לפריט בודד (item.noteOff / section.noteOff). ערכים: "אזל" | "הסתר" | "זמין" (דריסה)
+  function noteSt(name, holder) {
+    const nm = name === "בצל ירוק/עירית" ? "בצל ירוק" : name;
+    const h = holder && holder.noteOff && holder.noteOff[nm];
+    if (h) return h === "זמין" ? "" : h;
+    return (menu.noteOff && menu.noteOff[nm]) || "";
+  }
+  function noteSheet(name, s) {
+    const mw = (menu.noteOff && menu.noteOff[name]) || "";
+    const targets = s.type === "poke" ? [["s", "רק ב" + T(s.title), s]] : (s.items || []).map((it, i) => ["i" + i, "רק ב" + T(it.n), it]);
+    const F = {
+      state: fSelect("מצב", [["", "זמין"], ["אזל", "אזל"], ["הסתר", "הסתר"]], mw),
+      scope: fSelect("איפה לחסום / לשחרר", [["all", "בכל התפריט (כל מנה שמשתמשת ב\"" + name + "\")"]].concat(targets.map((t) => [t[0], t[1]])), "all")
+    };
+    openSheet(name, F, {
+      saveLabel: "שמירה",
+      onSave(v) {
+        const clearAll = () => { menu.sections.forEach((sc) => { if (sc.noteOff) { delete sc.noteOff[name]; if (!Object.keys(sc.noteOff).length) delete sc.noteOff; } (sc.items || []).forEach((it) => { if (it && it.noteOff) { delete it.noteOff[name]; if (!Object.keys(it.noteOff).length) delete it.noteOff; } }); }); };
+        if (v.scope === "all") {
+          clearAll();
+          menu.noteOff = menu.noteOff || {};
+          if (v.state) menu.noteOff[name] = v.state; else delete menu.noteOff[name];
+          if (!Object.keys(menu.noteOff).length) delete menu.noteOff;
+          commit(v.state ? "ההערה נחסמה בכל התפריט" : "ההערה שוחררה בכל התפריט");
+        } else {
+          const t = targets.find((x) => x[0] === v.scope); const holder = t[2];
+          holder.noteOff = holder.noteOff || {};
+          if (v.state) holder.noteOff[name] = v.state; else if (mw) holder.noteOff[name] = "זמין"; else delete holder.noteOff[name];
+          if (!Object.keys(holder.noteOff).length) delete holder.noteOff;
+          commit(v.state ? "ההערה נחסמה בפריט" : "ההערה שוחררה בפריט");
+        }
+      }
+    });
+  }
+  function groupEl(g, s) {
     const box = el("div", "group");
     box.appendChild(el("h4", null, T(g.h)));
     const o = el("div", "opts");
-    (g.o || []).forEach((x) => o.appendChild(el("span", "opt", T(x))));
-    (g.priced || []).forEach((x) => { const s = el("span", "opt", T(x[0])); s.appendChild(el("b", null, "+" + money(x[1]))); o.appendChild(s); });
+    const chip = (name, price) => {
+      const st = noteSt(name, s);
+      if (st === "הסתר" && !editing()) return;
+      const sp = el("span", "opt" + (st ? " dim" : ""), T(name));
+      if (price != null) sp.appendChild(el("b", null, "+" + money(price)));
+      if (st === "אזל") sp.appendChild(el("span", "tag sold", ui("sold")));
+      if (st === "הסתר") sp.appendChild(el("span", "tag", "מוסתר"));
+      if (editing() && s) { sp.style.cursor = "pointer"; sp.title = "לחץ לחסימה / שחרור"; sp.addEventListener("click", () => noteSheet(name, s)); }
+      o.appendChild(sp);
+    };
+    (g.o || []).forEach((x) => chip(x));
+    (g.priced || []).forEach((x) => chip(x[0], x[1]));
     box.appendChild(o);
+    if (editing() && s) box.appendChild(el("p", "hint", "לחיצה על הערה: אזל / הסתר, בכל התפריט או בפריט אחד"));
     return box;
   }
   function hintEl(text) { return el("p", "note", text); }
@@ -816,7 +861,7 @@ body.alltext-preview #abar {display:none!important}
     const f = filtering();
 
     if (s.type === "cards") {
-      if (s.groups && !f) s.groups.forEach((g) => sec.appendChild(groupEl(g)));
+      if (s.groups && !f) s.groups.forEach((g) => sec.appendChild(groupEl(g, s)));
       const list = el("div", "list");
       let n = 0;
       s.items.forEach((it, i) => { if (!visibleItem(it)) return; n++; list.appendChild(card(s.items, i)); });
@@ -893,7 +938,7 @@ body.alltext-preview #abar {display:none!important}
       }
       c.appendChild(bd);
       sec.appendChild(c);
-      (s.groups || []).forEach((g) => sec.appendChild(groupEl(g)));
+      (s.groups || []).forEach((g) => sec.appendChild(groupEl(g, s)));
     } else if (s.type === "drinks") {
       if (f) return null;
       const dl = el("div", "drinks");
