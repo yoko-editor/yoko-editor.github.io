@@ -880,8 +880,17 @@ body.alltext-preview #abar {display:none!important}
       const bd = el("div", "body");
       if (s.base) bd.appendChild(el("p", "desc", ui("base") + " " + T(s.base)));
       const pp = el("div", "poke-prices");
-      (s.prices || []).forEach((x) => { const sp = el("span"); sp.appendChild(document.createTextNode(fx(T(x[0])) + " ")); sp.appendChild(el("b", null, money(x[1]))); pp.appendChild(sp); });
+      (s.prices || []).forEach((x) => { if (x[3] && !editing()) return; const sp = el("span"); sp.appendChild(document.createTextNode(fx(T(x[0])) + " ")); if (x[2] || x[3]) sp.style.opacity = ".6"; if (x[2]) sp.appendChild(el("span", "tag sold", ui("sold"))); else sp.appendChild(el("b", null, money(x[1]))); pp.appendChild(sp); });
       bd.appendChild(pp);
+      if (editing()) {
+        const fixp = (x) => { while (x.length > 2 && !x[x.length - 1]) x.length--; };
+        (s.prices || []).forEach((x) => {
+          const tl = el("div", "tools"); tl.appendChild(el("span", "desc", T(x[0]) + " "));
+          tl.appendChild(tbtn(x[2] ? "אזל ✓" : "סמן אזל", () => { x[2] = x[2] ? "" : "אזל"; if (x.length < 3) x.length = 3; fixp(x); commit(x[2] ? "סומן כאזל" : "חזר לזמינות"); }, "warn" + (x[2] ? " on" : "")));
+          tl.appendChild(tbtn(x[3] ? "מוסתר ✓" : "הסתר", () => { while (x.length < 4) x.push(""); x[3] = x[3] ? "" : "הסתר"; fixp(x); commit(x[3] ? "הוסתר" : "מוצג"); }, x[3] ? "on" : ""));
+          bd.appendChild(tl);
+        });
+      }
       c.appendChild(bd);
       sec.appendChild(c);
       (s.groups || []).forEach((g) => sec.appendChild(groupEl(g)));
@@ -1332,7 +1341,7 @@ body.alltext-preview #abar {display:none!important}
     if (navSep) addTrFields(F, "nav", "שם בסרגל", s.nav);
     if (s.note) addTrFields(F, "note", "שורת הסבר", s.note);
     if (s.type === "deal") { F.p = fText("מחיר (₪)", s.p, { num: true }); F.d = fArea("תיאור", s.d || ""); addTrFields(F, "d", "תיאור", s.d, true); F.img = fImage("תמונה", s.img); }
-    if (s.type === "poke") { F.base = fText("בסיס", s.base || ""); addTrFields(F, "base", "בסיס", s.base); F.prices = fRows("מחירים", [["שם", "text"], ["מחיר", "num"]], s.prices); F.img = fImage("תמונה", s.img); F.groups = fGroups("רשימות לבחירה", s.groups); }
+    if (s.type === "poke") { F.base = fText("בסיס", s.base || ""); addTrFields(F, "base", "בסיס", s.base); F.prices = fRows("מחירים", [["שם", "text"], ["מחיר", "num"], ["אזל? (כתוב אזל)", "text"], ["מוסתר? (כתוב הסתר)", "text"]], s.prices, "כדי לסמן אפשרות כאזל: כתוב אזל בעמודה השלישית. לביטול: השאר ריק."); F.img = fImage("תמונה", s.img); F.groups = fGroups("רשימות לבחירה", s.groups); }
     if (s.type === "table") { F.cols = fRows("כותרות העמודות", [["כותרת", "text"]], (s.cols || []).map((c) => [c]), "לפי הסדר: עמודה ראשונה ואז שנייה."); F.rows = fRows("שורות", [["שם", "text"], ["מחיר עמודה 1", "num"], ["מחיר עמודה 2", "num"]], s.rows); }
     if (s.type === "cards" && s.groups) F.groups = fGroups("רשימות לבחירה", s.groups);
     F.hidden = fToggle("מוסתרת מהלקוחות", s.hidden);
