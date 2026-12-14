@@ -109,6 +109,13 @@
 
   .plain { display: grid; margin-top: 4px; }
   .plain .item { padding-block: 11px; border-bottom: 1px solid var(--brand); }
+  .sidephoto { display: flex; gap: 12px; align-items: center; }
+  .sidetxt { flex: 1; min-width: 0; }
+  .sidethumbs { flex: none; display: flex; gap: 6px; }
+  .sidethumb { position: relative; }
+  .sidepic { display: block; width: 96px; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid #000; }
+  .sidepic.small { width: 60px; }
+  .sidelbl { position: absolute; bottom: 3px; right: 3px; background: #000; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; }
   .plain .item:last-child { border-bottom: 0; }
   .plain .name { font-size: 16px; }
 
@@ -852,6 +859,28 @@ body.alltext-preview #abar {display:none!important}
     c.appendChild(b);
     return c;
   }
+function sideThumbs(it) {
+  const list = Array.isArray(it.imgs) && it.imgs.length ? it.imgs : (it.img ? [{ src: it.img }] : []);
+  const ok = list.filter((x) => x && imgSrc(x.src));
+  if (!ok.length) return null;
+  const w = el("div", "sidethumbs");
+  ok.forEach((x) => {
+    const c = el("div", "sidethumb"), im = el("img", "sidepic" + (ok.length > 1 ? " small" : ""));
+    im.alt = (it.n || "") + (x.label ? " " + T(x.label) : ""); im.loading = "lazy"; im.decoding = "async"; im.src = imgSrc(x.src);
+    c.appendChild(im);
+    if (x.label) c.appendChild(el("span", "sidelbl", T(x.label)));
+    w.appendChild(c);
+  });
+  return w;
+}
+function withSideThumbs(d, it) {
+  const th = sideThumbs(it);
+  if (!th) return d;
+  const tx = el("div", "sidetxt");
+  while (d.firstChild) tx.appendChild(d.firstChild);
+  d.classList.add("sidephoto"); d.appendChild(th); d.appendChild(tx);
+  return d;
+}
   function plainItem(arr, i) {
     const it = arr[i];
     const d = el("div", "item" + (it.hidden || it.soldOut ? " dim" : ""));
@@ -860,7 +889,7 @@ body.alltext-preview #abar {display:none!important}
     const tg = tagsEl(it); if (tg) d.appendChild(tg);
     if (editing()) d.appendChild(trBox([it.n, it.d]));
     if (editing()) d.appendChild(itemTools(arr, i, PLAIN_CFG));
-    return d;
+    return withSideThumbs(d, it);
   }
   // הערות (תוספות/רטבים/ירקות): חסימה לכל התפריט (menu.noteOff) או לפריט בודד (item.noteOff / section.noteOff). ערכים: "אזל" | "הסתר" | "זמין" (דריסה)
   function noteSt(name, holder) {

@@ -332,7 +332,8 @@
         "vg"
        ],
        "posId": "659fc87b-d408-4c4c-b65a-87512db2183c",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-noodles.jpg"
       },
       {
        "n": "נודלס חריף",
@@ -343,7 +344,8 @@
         "vg"
        ],
        "posId": "8dd345c9-c74b-4f9d-945f-e86456b47db0",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-noodles.jpg"
       },
       {
        "n": "פאד תאי ירקות",
@@ -355,7 +357,8 @@
         "gfo"
        ],
        "posId": "f20aa61d-4276-4229-8ce6-260498458372",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-thai.jpg"
       },
       {
        "n": "פאד קאו",
@@ -366,7 +369,8 @@
         "gfo"
        ],
        "posId": "06dad500-c006-42bd-9e3e-e188d86901cb",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-padkao.jpg"
       }
      ],
      "posSizeIds": [
@@ -394,7 +398,8 @@
         "vg"
        ],
        "posId": "bc4b19ef-f922-4745-ba3f-7f819a1cb171",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-steam.jpg"
       },
       {
        "n": "אורז מוקפץ",
@@ -404,12 +409,14 @@
         "vg"
        ],
        "posId": "0e48b7c9-6543-42fc-b989-afbaef6ba6c1",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-fried.jpg"
       },
       {
        "n": "תפוחי אדמה ברוטב צילי מתקתק",
        "posId": "afbbba4f-d0c3-4acd-952c-4dcb33513f75",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-potato.jpg"
       },
       {
        "n": "ירקות מוקפצים",
@@ -419,7 +426,8 @@
         "vg"
        ],
        "posId": "baf01d44-5340-4c22-a303-32026f45b42e",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "img": "menu-img/side-veg.jpg"
       }
      ],
      "posSizeIds": [
@@ -452,13 +460,28 @@
        "d": "נתחי עוף בציפוי טמפורה",
        "posId": "46ada1a5-d697-46f9-a634-cbc8e7e342e6",
        "posVariantIds": [],
-       "posSizeFixed": "9c7723ff-2159-4413-bd01-ddf7b1299c24"
+       "posSizeFixed": "9c7723ff-2159-4413-bd01-ddf7b1299c24",
+       "img": "menu-img/side-sour.jpg"
       },
       {
        "n": "עוף / בקר / טופו",
        "d": "בירקות ברוטב אסייתי",
        "posId": "b1126b54-fd2a-4b01-9df4-5ef7ae455bcb",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "imgs": [
+        {
+         "src": "menu-img/side-chicken.jpg",
+         "label": "עוף"
+        },
+        {
+         "src": "menu-img/side-beef.jpg",
+         "label": "בקר"
+        },
+        {
+         "src": "menu-img/side-tofu.jpg",
+         "label": "טופו"
+        }
+       ]
       },
       {
        "n": "עוף / בקר / טופו",
@@ -467,7 +490,21 @@
         "hot"
        ],
        "posId": "518dbf05-f00a-42a2-9882-e12145cb8f60",
-       "posVariantIds": []
+       "posVariantIds": [],
+       "imgs": [
+        {
+         "src": "menu-img/side-chicken.jpg",
+         "label": "עוף"
+        },
+        {
+         "src": "menu-img/side-beef.jpg",
+         "label": "בקר"
+        },
+        {
+         "src": "menu-img/side-tofu.jpg",
+         "label": "טופו"
+        }
+       ]
       }
      ],
      "posSizeIds": [
